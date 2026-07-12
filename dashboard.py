@@ -1,25 +1,44 @@
 import streamlit as st
 import pandas as pd
 
-st.title("🔐 Login Attempt Analyzer Dashboard")
+EMAIL = "admin@gmail.com"
+PASSWORD = "admin123"
 
-data = pd.read_csv("login_logs.csv")
+st.title("🔐 Login Attempt Analyzer")
 
-total = len(data)
-success = len(data[data["Status"] == "Success"])
-failed = len(data[data["Status"] == "Failed"])
+email = st.text_input("Email")
+password = st.text_input("Password", type="password")
 
-st.metric("Total Login Attempts", total)
-st.metric("Successful Logins", success)
-st.metric("Failed Logins", failed)
+if st.button("Login"):
+    if email == EMAIL and password == PASSWORD:
+        st.success("Login Successful!")
 
-st.subheader("Login Records")
-st.dataframe(data)
+        data = pd.read_csv("login_logs.csv")
 
-st.subheader("Login Status")
-status = data["Status"].value_counts()
-st.bar_chart(status)
+        total = len(data)
+        success = len(data[data["Status"] == "Success"])
+        failed = len(data[data["Status"] == "Failed"])
 
-st.subheader("Failed Users")
-failed_users = data[data["Status"] == "Failed"]["Username"].value_counts()
-st.bar_chart(failed_users)
+        st.title("📊 Dashboard")
+
+        col1, col2, col3 = st.columns(3)
+        col1.metric("Total Logins", total)
+        col2.metric("Successful", success)
+        col3.metric("Failed", failed)
+
+        st.subheader("Login Records")
+        st.dataframe(data)
+
+        st.subheader("Login Status")
+        st.bar_chart(data["Status"].value_counts())
+
+        st.subheader("Failed Users")
+        failed_users = data[data["Status"] == "Failed"]["Username"].value_counts()
+        st.bar_chart(failed_users)
+
+    else:
+        st.error("Invalid Email or Password")
+
+st.markdown("---")
+st.markdown("### Login Credentials")
+st.code("Email: admin@gmail.com\nPassword: admin123")
